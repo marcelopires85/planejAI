@@ -1,21 +1,15 @@
-import { PiggyBank } from "lucide-react"
 import { FormStep } from "./FormStep"
 import { StepProgress } from "./Progress"
+import { simulationFormSteps } from "@/data/simulation"
 
 export const SimulationForm = () => {
+    const currentStep = simulationFormSteps[5]
     return (
-        <div>
-            <StepProgress currentStep={3} totalSteps={6} />
-            <FormStep
-            icon={PiggyBank}
-            title='Renda mensal bruta'
-            question='Quanto é depositado na sua conta todo mês? (somando todas as fontes)'
-            inputProps={
-                {type: 'text',
-                    placeholder: 'ex: 5.000,00',
-                    prefix: 'R$'
-                }
-            } />
-        </div>
+            <>
+            <StepProgress currentStep={6} totalSteps={10} />
+            <FormStep key={currentStep.id} {...currentStep}
+             />
+        
+        </>
     )
 }

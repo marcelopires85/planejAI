@@ -17,9 +17,9 @@ export function formatCurrencyMask(value: string): string {
   });
 }
 
-// export function parseCurrency(value: string): number {
-//   return (
-//     parseFloat(value.replace(/\./g, '').replace(',', '.').replace('R$', '')) ||
-//     0
-//   )
-// }
+export function parseCurrency(value: string): number {
+  return (
+    parseFloat(value.replace(/\./g, "").replace(",", ".").replace("R$", "")) ||
+    0
+  );
+}

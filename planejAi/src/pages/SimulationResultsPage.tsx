@@ -1,21 +1,28 @@
-import { CalendarClock, CreditCardIcon, Goal, Landmark, PiggyBank, Wallet } from 'lucide-react'
-import { PageHero } from '../components/shared/PageHero'
-import type { SimulationFormData } from '@/data/simulation'
-import { Card } from '@/components/features/SimulationResults/Cards'
+import {
+  CalendarClock,
+  CreditCardIcon,
+  Goal,
+  Landmark,
+  PiggyBank,
+  Wallet,
+} from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { PageHero } from '@/components/shared/PageHero'
+import { useSimulationStorage } from '@/hooks/useSimulationStorage'
 import { calcMonthlySavings } from '@/utils/simulation'
-
-const mock: SimulationFormData = {
-  income: 'R$ 5.000,00',
-  expenses: 'R$ 2.000,00',
-  debts: 'R$ 500,00',
-  goalName: 'Viagem para o Japão',
-  goalAmount: 'R$ 15.000,00',
-  goalDeadline: '12',
-}
+import { Card } from '@/components/features/SimulationResults/Cards'
 
 export function SimulationResultsPage() {
-    const data: SimulationFormData = mock
-    const monthlySavings = calcMonthlySavings(data)
+  const { id } = useParams<{ id: string }>()
+  const { getFormData } = useSimulationStorage()
+
+  const data = id ? getFormData(id) : null
+
+  if (!data) {
+    return <p>Simulação não encontrada.</p>
+  }
+
+  const monthlySavings = calcMonthlySavings(data)
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -43,9 +50,9 @@ export function SimulationResultsPage() {
           value={`R$ ${monthlySavings.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           subtitle={'Economia mensal necessária'}
         />
-        </div>
-        <div className="grid gap-6 lg:grid-cols-3">
-        
+      </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+
         <div className="order-1 flex flex-col gap-6 lg:order-2">
           <Card
             icon={Wallet}

@@ -2,8 +2,20 @@ import { type SimulationFormData } from '@/data/simulation'
 
 const LOCAL_STORAGE_KEY = 'simulation-data'
 
+export type StoredSimulationData = SimulationFormData & {
+  id: string
+}
+
+const createSimulationId = () => {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID()
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
 export const useSimulationStorage = () => {
-  const getSavedData = (): SimulationFormData[] => {
+  const getSavedData = (): StoredSimulationData[] => {
     const storage = localStorage.getItem(LOCAL_STORAGE_KEY)
 
     if (!storage) {
@@ -11,13 +23,21 @@ export const useSimulationStorage = () => {
     }
 
     try {
-      const parsedData = JSON.parse(storage) as SimulationFormData[] | SimulationFormData
+      const parsedData = JSON.parse(storage) as
+        | StoredSimulationData[]
+        | StoredSimulationData
+        | SimulationFormData[]
+        | SimulationFormData
 
-      if (Array.isArray(parsedData)) {
-        return parsedData
-      }
+      const normalizedData = Array.isArray(parsedData) ? parsedData : [parsedData]
 
-      return [parsedData]
+      return normalizedData.map((item, index) => ({
+        ...item,
+        id:
+          'id' in item && typeof item.id === 'string' && item.id
+            ? item.id
+            : `legacy-${index}`,
+      }))
     } catch {
       return []
     }
@@ -25,12 +45,26 @@ export const useSimulationStorage = () => {
 
   const saveFormData = (formData: SimulationFormData) => {
     const savedData = getSavedData()
+    const id = createSimulationId()
+
+    const newFormData: StoredSimulationData = {
+      ...formData,
+      id,
+    }
 
     localStorage.setItem(
       LOCAL_STORAGE_KEY,
-      JSON.stringify([...savedData, formData]),
+      JSON.stringify([...savedData, newFormData]),
     )
-}
 
-    return { saveFormData }
+    return id
   }
+
+  const getFormData = (id: string) => {
+    const savedData = getSavedData()
+
+    return savedData.find((item) => item.id === id) ?? null
+  }
+
+  return { saveFormData, getFormData }
+}

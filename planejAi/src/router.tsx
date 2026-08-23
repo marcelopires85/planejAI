@@ -14,6 +14,10 @@ export const router = createBrowserRouter([
         )
       },
       {
+        path: '/resultado',
+        element: <SimulationResultsPage />,
+      },
+      {
         path: '/resultado/:id',
         element: <SimulationResultsPage />,
       },

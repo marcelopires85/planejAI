@@ -4,6 +4,7 @@ const LOCAL_STORAGE_KEY = 'simulation-data'
 
 export type StoredSimulationData = SimulationFormData & {
   id: string
+  insight?: unknown
 }
 
 const createSimulationId = () => {
@@ -66,5 +67,14 @@ export const useSimulationStorage = () => {
     return savedData.find((item) => item.id === id) ?? null
   }
 
-  return { saveFormData, getFormData }
+  const updateSimulation = (id: string, updatedSimulation: StoredSimulationData) => {
+    const savedData = getSavedData()
+    const nextData = savedData.map((item) =>
+      item.id === id ? { ...updatedSimulation, id } : item,
+    )
+
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(nextData))
+  }
+
+  return { saveFormData, getFormData, updateSimulation }
 }

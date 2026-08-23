@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { buildAIPrompt } from '@/data/aiPrompt'
 import { useSimulationStorage, type StoredSimulationData } from '@/hooks/useSimulationStorage'
-import { getInsight, type InsightData } from '@/service/aiService'
+import { AIServiceError, getInsight, type InsightData } from '@/service/aiService'
 
 const isInsightData = (value: unknown): value is InsightData => {
   if (!value || typeof value !== 'object') {
@@ -68,8 +68,12 @@ export const useInsight = (id: string) => {
           ...simulation,
           insight: data,
         } as StoredSimulationData)
-      } catch {
-        setError('Erro ao gerar o diagnóstico. Tente novamente.')
+      } catch (error) {
+        if (error instanceof AIServiceError && error.status === 503) {
+          setError('A IA está com alta demanda no momento. Tente novamente em instantes.')
+        } else {
+          setError('Erro ao gerar o diagnóstico. Tente novamente.')
+        }
       } finally {
         isRequestPending.current = false
         setIsLoading(false)

@@ -1,7 +1,9 @@
 import { parseCurrency } from "@/utils/currency";
 import { calcMonthlySavings } from "@/utils/simulation";
+import type { InsightData } from "@/service/aiService";
 
 import type { SimulationFormData } from "./simulation";
+import type { SimulationConversationMessage } from "@/hooks/useSimulationStorage";
 
 const RESPONSE_SCHEMA = `{
   "feasibility": {
@@ -63,4 +65,57 @@ export function buildAIPrompt(simulation: SimulationFormData) {
       - "viable": saldo após reserva para a meta é maior ou igual a 0
       - "needs_adjustment": saldo negativo de até 20% do valor da economia mensal necessária
       - "unfeasible": saldo negativo superior a 20% do valor da economia mensal necessária`;
+}
+
+export function buildAIQuestionPrompt({
+  simulation,
+  insight,
+  history,
+  question,
+}: {
+  simulation: SimulationFormData;
+  insight: InsightData;
+  history: SimulationConversationMessage[];
+  question: string;
+}) {
+  const monthlySavings = calcMonthlySavings(simulation);
+
+  const historyText = history
+    .map((message) => {
+      const speaker = message.role === "user" ? "Usuário" : "IA";
+      return `${speaker}: ${message.content}`;
+    })
+    .join("\n");
+
+  return `Você é um educador financeiro especializado em finanças pessoais.
+
+Contexto da simulação do usuário:
+- Meta: ${simulation.goalName}
+- Custo da meta: ${simulation.goalAmount}
+- Prazo: ${simulation.goalDeadline} meses
+- Renda mensal: ${simulation.income}
+- Custos fixos: ${simulation.expenses}
+- Dívidas: ${simulation.debts}
+- Economia mensal disponível estimada: ${monthlySavings} reais
+
+Resumo do diagnóstico inicial já apresentado ao usuário:
+- Viabilidade: ${insight.feasibility.content}
+- Diagnóstico: ${insight.diagnosis.content}
+- Sugestões práticas: ${insight.suggestions.items.join(" | ")}
+- Renda extra: ${insight.extraIncome.items.join(" | ")}
+- Investimento: ${insight.investment.items.join(" | ")}
+- Mensagem final: ${insight.motivation.content}
+
+Histórico da conversa:
+${historyText || "Sem histórico anterior."}
+
+Nova pergunta do usuário:
+${question}
+
+Responda em português do Brasil com clareza, objetividade e tom didático.
+Regras:
+- Não invente dados que não estejam no contexto.
+- Se a pergunta exigir dado ausente, explique isso e ofereça alternativa prática.
+- Máximo de 8 linhas.
+- Não use markdown, apenas texto puro.`;
 }
